@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STFOMS — Smart Transport & Fleet Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-container reveal">
+      <div class="card">
+        <div class="card-body">
+          <div class="state-box">
+            <span class="spinner" aria-hidden="true"></span>
+            <h1 class="state-title">Loading STFOMS</h1>
+            <p class="state-desc">Verifying your session and routing to the workspace.</p>
+            <p class="state-desc">
+              <a href="./pages/login.html" style="color: var(--accent-primary); font-weight: 500;">Continue to Sign In</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { getToken, resolvePageUrl } from './js/auth.js';
+    import { authApi } from './js/api.js';
+
+    async function routeEntry() {
+      if (!getToken()) {
+        window.location.replace(resolvePageUrl('login.html'));
+        return;
+      }
+      try {
+        const res = await authApi.me();
+        if (res && res.user) {
+          localStorage.setItem('stfoms_user', JSON.stringify(res.user));
+          window.location.replace(resolvePageUrl('dashboard.html'));
+          return;
+        }
+      } catch {
+        localStorage.removeItem('stfoms_token');
+        localStorage.removeItem('stfoms_user');
+      }
+      window.location.replace(resolvePageUrl('login.html'));
+    }
+
+    routeEntry();
+  </script>
+</body>
+</html>

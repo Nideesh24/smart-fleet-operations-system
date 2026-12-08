@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="../js/sidebar-state.js"></script>
+  <title>Operations Dashboard — STFOMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-brand">
+        <a href="./dashboard.html" class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>STFOMS</span>
+        </a>
+        <button type="button" id="mobile-close-btn" class="btn btn-ghost btn-sm mobile-menu-btn" aria-label="Close navigation">
+          Close
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Operations</div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <span id="sidebar-user-name" class="user-name">Authenticated User</span>
+          <span id="sidebar-user-role" class="user-role">Loading role...</span>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-sm btn-full">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="btn btn-sm mobile-menu-btn"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="app-sidebar"
+          >
+            Menu
+          </button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title">Operations Dashboard</h1>
+            <p id="last-updated" class="topbar-subtitle">Synchronizing live fleet telemetry...</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="role-access-badge" class="badge"></span>
+          <button type="button" id="refresh-dashboard-btn" class="btn btn-sm">
+            <span id="refresh-btn-label">Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content reveal">
+        <div id="dashboard-alert" aria-live="polite"></div>
+
+        <!-- KPI Section -->
+        <section id="kpis" aria-label="Key performance indicators">
+          <div id="kpi-grid" class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Active Vehicles</span>
+              <span class="skeleton skeleton-value"></span>
+              <span class="skeleton skeleton-line"></span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Scheduled Trips</span>
+              <span class="skeleton skeleton-value"></span>
+              <span class="skeleton skeleton-line"></span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Fleet Occupancy</span>
+              <span class="skeleton skeleton-value"></span>
+              <span class="skeleton skeleton-line"></span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Net Revenue</span>
+              <span class="skeleton skeleton-value"></span>
+              <span class="skeleton skeleton-line"></span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" aria-label="Fleet and revenue analytics">
+          <div class="charts-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Fleet Status</h2>
+                  <p class="card-subtitle">Active vs. maintenance allocation</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="fleet-chart-wrap" class="chart-box">
+                  <canvas id="fleet-status-chart" aria-label="Fleet status doughnut chart"></canvas>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Route Occupancy</h2>
+                  <p class="card-subtitle">Confirmed seats vs. capacity by route</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="occupancy-chart-wrap" class="chart-box">
+                  <canvas id="route-occupancy-chart" aria-label="Route occupancy bar chart"></canvas>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Daily Net Revenue</h2>
+                  <p class="card-subtitle">Confirmed collections net of refunds</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="revenue-chart-wrap" class="chart-box">
+                  <canvas id="daily-revenue-chart" aria-label="Daily net revenue line chart"></canvas>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Action Required Table -->
+        <section id="action-required" class="card" aria-label="Action required alerts">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Action Required</h2>
+              <p class="card-subtitle">Document expiries within 30 days and active maintenance jobs</p>
+            </div>
+            <div class="tab-group" role="tablist" aria-label="Filter action alerts">
+              <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-filter="all">
+                All (<span id="count-all" class="tabular-nums">0</span>)
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="expiry">
+                Documents (<span id="count-expiry" class="tabular-nums">0</span>)
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="maintenance">
+                Maintenance (<span id="count-maintenance" class="tabular-nums">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div id="action-table-container" class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Subject</th>
+                  <th>Detail / Issue</th>
+                  <th>Due / Window</th>
+                  <th>Status</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="action-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div id="detail-drawer" class="drawer-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 id="drawer-title" class="card-title" data-drawer-title>Record Details</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-drawer-close aria-label="Close drawer">Close</button>
+      </div>
+      <div class="drawer-body" data-drawer-body></div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/dashboard.js"></script>
+</body>
+</html>

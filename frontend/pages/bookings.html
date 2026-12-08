@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="../js/sidebar-state.js"></script>
+  <title>Bookings — STFOMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-brand">
+        <a href="./dashboard.html" class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>STFOMS</span>
+        </a>
+        <button type="button" id="mobile-close-btn" class="btn btn-ghost btn-sm mobile-menu-btn">Close</button>
+      </div>
+
+      <div class="sidebar-section-label">Operations</div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <span id="sidebar-user-name" class="user-name">Authenticated User</span>
+          <span id="sidebar-user-role" class="user-role">Loading role...</span>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-sm btn-full">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="btn btn-sm mobile-menu-btn" aria-expanded="false" aria-controls="app-sidebar">Menu</button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title">Passenger Bookings</h1>
+            <p class="topbar-subtitle">Interactive seat allocation, transactional reservations, and refunds</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="role-access-badge" class="badge"></span>
+          <button type="button" id="refresh-btn" class="btn btn-sm">Refresh</button>
+        </div>
+      </header>
+
+      <main class="main-content reveal">
+        <div id="page-alert" aria-live="polite"></div>
+
+        <!-- Trip Revenue Summary Strip -->
+        <section class="kpi-grid" aria-label="Selected trip booking summary">
+          <article class="kpi-card">
+            <span class="kpi-label">Selected Trip Occupancy</span>
+            <span id="strip-occupancy" class="kpi-value tabular-nums">—</span>
+            <span id="strip-vehicle" class="kpi-meta">Select a trip below</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Confirmed Bookings</span>
+            <span id="strip-confirmed" class="kpi-value tabular-nums">—</span>
+            <span class="kpi-meta">Active seat reservations</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Total Refunds</span>
+            <span id="strip-refunds" class="kpi-value tabular-nums">—</span>
+            <span class="kpi-meta">Cancelled ticket adjustments</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Trip Net Revenue</span>
+            <span id="strip-net" class="kpi-value tabular-nums">—</span>
+            <span id="strip-gross" class="kpi-meta">Confirmed minus refunds</span>
+          </article>
+        </section>
+
+        <!-- Seat Map Picker & Booking Form -->
+        <section class="split-grid" aria-label="Seat allocation workspace">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Seat Map</h2>
+                <p id="seat-map-subtitle" class="card-subtitle">Choose a trip to inspect capacity and available seats</p>
+              </div>
+              <div class="seat-legend">
+                <span class="seat-legend-item"><span class="seat-swatch"></span> Available</span>
+                <span class="seat-legend-item"><span class="seat-swatch is-selected"></span> Selected</span>
+                <span class="seat-legend-item"><span class="seat-swatch is-booked"></span> Booked</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="field" style="margin-bottom: 16px;">
+                <label class="field-label" for="booking-trip-select">Select Trip</label>
+                <select id="booking-trip-select" class="input"></select>
+              </div>
+              <div id="seat-map-container"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Create Reservation</h2>
+                <p class="card-subtitle">Wrapped in an explicit SQL transaction to prevent duplicate seats</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="booking-form-alert" aria-live="polite"></div>
+              <form id="booking-form" class="form-stack">
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label class="field-label" for="b-seat">Seat Number</label>
+                    <input id="b-seat" type="number" min="1" max="100" class="input tabular-nums" required placeholder="Click a seat or enter #">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="b-payment">Payment Status</label>
+                    <select id="b-payment" class="input" required>
+                      <option value="Paid">Paid</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="b-existing-passenger">Existing Passenger (Optional Lookup)</label>
+                  <select id="b-existing-passenger" class="input">
+                    <option value="">New passenger / enter manually below</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="b-name">Passenger Name</label>
+                  <input id="b-name" class="input" maxlength="100" required placeholder="Ananya Sharma">
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label class="field-label" for="b-phone">Phone</label>
+                    <input id="b-phone" class="input tabular-nums" maxlength="20" required placeholder="+91-99001-20099">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="b-email">Email (Optional)</label>
+                    <input id="b-email" type="email" class="input" maxlength="150" placeholder="passenger@example.com">
+                  </div>
+                </div>
+
+                <div class="toolbar" style="padding-top: 6px; border-top: 1px solid var(--border-hairline);">
+                  <div>
+                    <div class="text-muted" style="font-size: 12px;">Ticket Fare</div>
+                    <div id="b-fare-display" class="tabular-nums" style="font-size: 18px; font-weight: 600;">₹0.00</div>
+                  </div>
+                  <button type="submit" id="b-submit-btn" class="btn btn-primary">Confirm Booking</button>
+                </div>
+              </form>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bookings Ledger Table -->
+        <section class="card" aria-label="Bookings ledger">
+          <div class="card-header">
+            <div class="tab-group" role="tablist" aria-label="Filter bookings by status">
+              <button type="button" class="tab-btn is-active" data-status="all">All (<span id="count-all" class="tabular-nums">0</span>)</button>
+              <button type="button" class="tab-btn" data-status="Confirmed">Confirmed</button>
+              <button type="button" class="tab-btn" data-status="Cancelled">Cancelled</button>
+            </div>
+            <div class="toolbar-group">
+              <input type="search" id="booking-search" class="input input-compact" placeholder="Search passenger, phone, route..." aria-label="Search bookings">
+            </div>
+          </div>
+
+          <div id="bookings-table-wrap" class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Booking</th>
+                  <th>Passenger</th>
+                  <th>Trip / Route</th>
+                  <th class="text-right">Seat</th>
+                  <th class="text-right">Amount</th>
+                  <th class="text-right">Refund</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th class="text-right" id="actions-col-header">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Cancel / Refund Modal -->
+  <div id="cancel-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="drawer-header">
+        <h2 class="card-title" data-drawer-title>Cancel &amp; Refund Booking</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-drawer-close>Close</button>
+      </div>
+      <div class="drawer-body" data-drawer-body></div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/bookings.js"></script>
+</body>
+</html>

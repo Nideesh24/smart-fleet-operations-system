@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="../js/sidebar-state.js"></script>
+  <title>Trips — STFOMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-brand">
+        <a href="./dashboard.html" class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>STFOMS</span>
+        </a>
+        <button type="button" id="mobile-close-btn" class="btn btn-ghost btn-sm mobile-menu-btn">Close</button>
+      </div>
+
+      <div class="sidebar-section-label">Operations</div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <span id="sidebar-user-name" class="user-name">Authenticated User</span>
+          <span id="sidebar-user-role" class="user-role">Loading role...</span>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-sm btn-full">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="btn btn-sm mobile-menu-btn" aria-expanded="false" aria-controls="app-sidebar">Menu</button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title">Trip Scheduler</h1>
+            <p class="topbar-subtitle">Conflict-checked vehicle &amp; driver dispatch schedule</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="role-access-badge" class="badge"></span>
+          <button type="button" id="schedule-trip-btn" class="btn btn-primary btn-sm" hidden>Schedule Trip</button>
+        </div>
+      </header>
+
+      <main class="main-content reveal">
+        <div id="page-alert" aria-live="polite"></div>
+
+        <section class="card" aria-label="Trip schedule table">
+          <div class="card-header">
+            <div class="tab-group" role="tablist" aria-label="Filter trips by status">
+              <button type="button" class="tab-btn is-active" data-status="all">All (<span id="count-all" class="tabular-nums">0</span>)</button>
+              <button type="button" class="tab-btn" data-status="Scheduled">Scheduled</button>
+              <button type="button" class="tab-btn" data-status="In Progress">In Progress</button>
+              <button type="button" class="tab-btn" data-status="Delayed">Delayed</button>
+              <button type="button" class="tab-btn" data-status="Completed">Completed</button>
+              <button type="button" class="tab-btn" data-status="Cancelled">Cancelled</button>
+            </div>
+
+            <div class="toolbar-group">
+              <input type="date" id="trip-date-filter" class="input input-compact tabular-nums" style="min-width: 150px;" aria-label="Filter by departure date">
+              <button type="button" id="clear-date-btn" class="btn btn-sm" hidden>Clear Date</button>
+              <input type="search" id="trip-search" class="input input-compact" placeholder="Search route, reg no, driver..." aria-label="Search trips">
+              <button type="button" id="refresh-btn" class="btn btn-sm">Refresh</button>
+            </div>
+          </div>
+
+          <div id="trips-table-wrap" class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Trip</th>
+                  <th>Route</th>
+                  <th>Schedule</th>
+                  <th>Vehicle &amp; Driver</th>
+                  <th class="text-right">Fare</th>
+                  <th class="text-right">Seats</th>
+                  <th>Status</th>
+                  <th class="text-right" id="actions-col-header">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="trips-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Schedule / Edit Trip Drawer -->
+  <div id="trip-drawer" class="drawer-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="drawer-panel" style="max-width: 500px;">
+      <div class="drawer-header">
+        <h2 class="card-title" data-drawer-title>Schedule Trip</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-drawer-close>Close</button>
+      </div>
+      <div class="drawer-body" data-drawer-body></div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="drawer-header">
+        <h2 class="card-title" data-drawer-title>Delete Trip</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-drawer-close>Close</button>
+      </div>
+      <div class="drawer-body" data-drawer-body></div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/trips.js"></script>
+</body>
+</html>

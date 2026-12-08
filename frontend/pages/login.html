@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — STFOMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-container reveal">
+      <header class="auth-header">
+        <div class="auth-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>STFOMS · Fleet Operations</span>
+          <button type="button" id="login-theme-toggle" class="btn btn-sm btn-ghost" data-theme-toggle="true" aria-label="Toggle dark mode">Dark</button>
+        </div>
+        <h1 class="auth-title">Sign in to workspace</h1>
+        <p class="auth-subtitle">Enter your operator credentials to access schedules, fleet health, and reports.</p>
+      </header>
+
+      <section class="card" aria-label="Operator sign-in form">
+        <div class="card-body">
+          <div id="login-alert" aria-live="polite"></div>
+
+          <form id="login-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="email" class="field-label">Work Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="input"
+                placeholder="name@stfoms.local"
+                autocomplete="username"
+                required
+              >
+              <span class="field-error" id="email-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="password" class="field-label">Password</label>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="input input-has-action"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                >
+                <button
+                  type="button"
+                  id="toggle-password-btn"
+                  class="input-action-btn"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <span class="field-error" id="password-error" aria-live="polite"></span>
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+              <span id="login-btn-label">Sign in</span>
+            </button>
+          </form>
+
+          <div class="preset-section" aria-label="Role credential presets">
+            <div class="preset-label">
+              <span>Quick role presets</span>
+              <span class="tabular-nums">Password@123</span>
+            </div>
+            <div class="preset-grid" id="role-presets">
+              <button type="button" class="preset-chip" data-email="admin@stfoms.local">Administrator</button>
+              <button type="button" class="preset-chip" data-email="ops@stfoms.local">Operations Manager</button>
+              <button type="button" class="preset-chip" data-email="booking@stfoms.local">Booking Executive</button>
+              <button type="button" class="preset-chip" data-email="maintenance@stfoms.local">Maintenance Staff</button>
+              <button type="button" class="preset-chip" data-email="viewer@stfoms.local">Viewer</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../js/login.js"></script>
+</body>
+</html>

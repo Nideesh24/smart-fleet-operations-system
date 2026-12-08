@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="../js/sidebar-state.js"></script>
+  <title>Reports — STFOMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-brand">
+        <a href="./dashboard.html" class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>STFOMS</span>
+        </a>
+        <button type="button" id="mobile-close-btn" class="btn btn-ghost btn-sm mobile-menu-btn">Close</button>
+      </div>
+
+      <div class="sidebar-section-label">Operations</div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <span id="sidebar-user-name" class="user-name">Authenticated User</span>
+          <span id="sidebar-user-role" class="user-role">Loading role...</span>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-sm btn-full">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="btn btn-sm mobile-menu-btn" aria-expanded="false" aria-controls="app-sidebar">Menu</button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title">Analytics &amp; SQL Reports</h1>
+            <p class="topbar-subtitle">All 6 operational reports powered live by MySQL aggregate queries</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="role-access-badge" class="badge"></span>
+          <button type="button" id="theme-toggle" class="btn btn-sm theme-toggle" data-theme-toggle="true" aria-label="Toggle dark mode" title="Toggle dark mode">Theme</button>
+          <button type="button" id="refresh-btn" class="btn btn-sm">Refresh All</button>
+        </div>
+      </header>
+
+      <main class="main-content reveal">
+        <div id="page-alert" aria-live="polite"></div>
+
+        <section class="report-kpi-grid" aria-label="Report summary">
+          <article class="kpi-card"><span class="kpi-label">Net Revenue</span><strong id="kpi-net-revenue" class="kpi-value tabular-nums">₹0</strong><span id="kpi-revenue-meta" class="kpi-meta">Live booking ledger</span></article>
+          <article class="kpi-card"><span class="kpi-label">Fleet Utilization</span><strong id="kpi-fleet-utilization" class="kpi-value tabular-nums">0%</strong><span id="kpi-fleet-meta" class="kpi-meta">Active vehicles</span></article>
+          <article class="kpi-card"><span class="kpi-label">Open Maintenance</span><strong id="kpi-open-maintenance" class="kpi-value tabular-nums">0</strong><span id="kpi-maintenance-meta" class="kpi-meta">Scheduled or in progress</span></article>
+          <article class="kpi-card"><span class="kpi-label">Documents at Risk</span><strong id="kpi-expiring-documents" class="kpi-value tabular-nums">0</strong><span id="kpi-expiry-meta" class="kpi-meta">Within 30 days</span></article>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Report Date Range</h2>
+              <p class="card-subtitle">Filters live timestamped revenue and trip occupancy data</p>
+            </div>
+            <div class="toolbar-group">
+              <div class="tab-group" id="report-date-tabs" aria-label="Report date range">
+                <button type="button" class="tab-btn" data-report-range="7">7D</button>
+                <button type="button" class="tab-btn" data-report-range="30">30D</button>
+                <button type="button" class="tab-btn" data-report-range="90">90D</button>
+                <button type="button" class="tab-btn is-active" data-report-range="all">All Time</button>
+              </div>
+              <input type="date" id="report-start-date" class="input input-compact" aria-label="Start date">
+              <input type="date" id="report-end-date" class="input input-compact" aria-label="End date">
+            </div>
+          </div>
+        </section>
+
+        <!-- Chart Overview Row -->
+        <section class="reports-grid" aria-label="Visual analytics">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Route-wise Trip Volume</h2>
+                <p class="card-subtitle">Total scheduled &amp; completed trips per corridor</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="chart-route-wrap" class="chart-box"><canvas id="chart-route-trips"></canvas></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Revenue Net of Refunds</h2>
+                <p class="card-subtitle">Toggle between daily and monthly ledger</p>
+              </div>
+              <div class="tab-group">
+                <button type="button" class="tab-btn is-active" data-rev-mode="daily">Daily</button>
+                <button type="button" class="tab-btn" data-rev-mode="monthly">Monthly</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="chart-revenue-wrap" class="chart-box"><canvas id="chart-revenue"></canvas></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Vehicle Maintenance Spend</h2>
+                <p class="card-subtitle">Cumulative service expenditure by vehicle</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="chart-maint-wrap" class="chart-box"><canvas id="chart-maintenance"></canvas></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Driver Driving Hours</h2>
+                <p class="card-subtitle">Non-cancelled assigned driving hours per driver</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="chart-driver-wrap" class="chart-box"><canvas id="chart-drivers"></canvas></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Report 1: Route-wise Trip Count -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Route-wise Trip Count</h2>
+              <p class="card-subtitle">Trip breakdown and average fare across routes</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-export="routeTrips">Export PDF</button>
+          </div>
+          <div id="table-route-trips" class="table-wrap"></div>
+        </section>
+
+        <!-- Report 2: Trip Occupancy Percentage -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Trip Occupancy Percentage</h2>
+              <p class="card-subtitle">Seat utilization and net revenue per scheduled trip</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-export="occupancy">Export PDF</button>
+          </div>
+          <div id="table-occupancy" class="table-wrap"></div>
+        </section>
+
+        <!-- Report 3: Daily / Monthly Revenue Net of Refunds -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3. Revenue Net of Refunds (<span id="rev-table-mode-label">Daily</span>)</h2>
+              <p class="card-subtitle">Gross collections minus recorded cancellation refunds</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-export="revenue">Export PDF</button>
+          </div>
+          <div id="table-revenue" class="table-wrap"></div>
+        </section>
+
+        <!-- Report 4: Vehicle Maintenance Cost -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">4. Vehicle Maintenance Cost</h2>
+              <p class="card-subtitle">Job counts, open work orders, total and average cost</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-export="maintenance">Export PDF</button>
+          </div>
+          <div id="table-maintenance" class="table-wrap"></div>
+        </section>
+
+        <!-- Report 5: Driver Workload -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">5. Driver Workload</h2>
+              <p class="card-subtitle">Assigned trips, distance covered, and total driving hours</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-export="drivers">Export PDF</button>
+          </div>
+          <div id="table-drivers" class="table-wrap"></div>
+        </section>
+
+        <!-- Report 6: Upcoming Document Expiries -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">6. Upcoming Document Expiries</h2>
+              <p class="card-subtitle">Vehicle insurance, fitness certificates, and driver licences</p>
+            </div>
+            <div class="toolbar-group">
+              <select id="expiry-window-select" class="input input-compact" style="min-width: 145px;" aria-label="Expiry window days">
+                <option value="30" selected>Within 30 Days</option>
+                <option value="60">Within 60 Days</option>
+                <option value="90">Within 90 Days</option>
+              </select>
+              <button type="button" class="btn btn-sm" data-export="expiries">Export PDF</button>
+            </div>
+          </div>
+          <div id="table-expiries" class="table-wrap"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="../js/reports.js"></script>
+</body>
+</html>
