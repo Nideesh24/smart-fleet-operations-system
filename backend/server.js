@@ -80,6 +80,11 @@ app.use(express.static(frontendDir));
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(env.port, () => {
-  console.log(`STFOMS app & API listening on http://localhost:${env.port}`);
-});
+// Start server locally; export app for Vercel serverless
+if (process.env.VERCEL !== '1' && process.env.NODE_ENV !== 'production') {
+  app.listen(env.port, () => {
+    console.log(`STFOMS app & API listening on http://localhost:${env.port}`);
+  });
+}
+
+export default app;

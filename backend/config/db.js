@@ -2,6 +2,9 @@
 import mysql from 'mysql2/promise';
 import { env } from './env.js';
 
+const isLocalDb =
+  env.db.host === 'localhost' || env.db.host === '127.0.0.1';
+
 /**
  * Shared MySQL connection pool configured via environment variables.
  */
@@ -11,6 +14,13 @@ export const pool = mysql.createPool({
   user: env.db.user,
   password: env.db.password,
   database: env.db.database,
+  ssl:
+    isLocalDb || process.env.DB_SSL === 'false'
+      ? undefined
+      : {
+          minVersion: 'TLSv1.2',
+          rejectUnauthorized: true,
+        },
   waitForConnections: true,
   connectionLimit: env.db.connectionLimit,
   queueLimit: 0,
