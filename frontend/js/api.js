@@ -6,7 +6,7 @@
 const TOKEN_STORAGE_KEY = 'stfoms_token';
 
 /**
- * Resolve the backend API base URL cleanly across local dev servers.
+ * Resolve the backend API base URL cleanly across local dev servers and Vercel production.
  * @returns {string}
  */
 export function getApiBaseUrl() {
@@ -14,13 +14,14 @@ export function getApiBaseUrl() {
     if (window.STFOMS_API_BASE) {
       return window.STFOMS_API_BASE.replace(/\/+$/, '');
     }
-    const { protocol, hostname, port } = window.location;
-    if (protocol.startsWith('http') && port === '4000') {
-      return '/api';
-    }
     const stored = localStorage.getItem('stfoms_api_base');
     if (stored) {
       return stored.replace(/\/+$/, '');
+    }
+    const { protocol, hostname, port } = window.location;
+    const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
+    if (protocol.startsWith('http') && (!isLocalHost || port === '4000')) {
+      return '/api';
     }
     const targetHost = hostname === '127.0.0.1' ? '127.0.0.1' : 'localhost';
     return `http://${targetHost}:4000/api`;
