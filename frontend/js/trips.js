@@ -364,10 +364,10 @@ async function loadData() {
       vehiclesApi.list(),
       driversApi.list(),
     ]);
-    state.trips = tripsRes.trips || [];
-    state.routes = routesRes.routes || [];
-    state.vehicles = vehiclesRes.vehicles || [];
-    state.drivers = driversRes.drivers || [];
+    state.trips = Array.isArray(tripsRes) ? tripsRes : (tripsRes?.trips || tripsRes?.data || []);
+    state.routes = Array.isArray(routesRes) ? routesRes : (routesRes?.routes || routesRes?.data || []);
+    state.vehicles = Array.isArray(vehiclesRes) ? vehiclesRes : (vehiclesRes?.vehicles || vehiclesRes?.data || []);
+    state.drivers = Array.isArray(driversRes) ? driversRes : (driversRes?.drivers || driversRes?.data || []);
     renderTripsTable();
   } catch (err) {
     const msg = err?.message || 'Unable to load trips.';
