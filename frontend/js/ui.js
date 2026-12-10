@@ -4,14 +4,7 @@
    ============================================================================ */
 
 import { canAccessPage, canWrite, getCurrentUser, logout, resolvePageUrl } from './auth.js';
-import {
-  bookingsApi,
-  driversApi,
-  reportsApi,
-  routesApi,
-  tripsApi,
-  vehiclesApi,
-} from './api.js';
+import { reportsApi } from './api.js';
 
 export const APP_NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', href: './dashboard.html' },
@@ -409,18 +402,6 @@ function ensureGlobalUi() {
     applyGlobalTheme(document.documentElement.dataset.theme || 'light');
   }
 
-  if (topbarActions && !document.querySelector('[data-command-trigger]')) {
-    const searchButton = document.createElement('button');
-    searchButton.type = 'button';
-    searchButton.className = 'btn btn-sm';
-    searchButton.dataset.commandTrigger = 'true';
-    searchButton.innerHTML = 'Search <span class="tabular-nums">Ctrl+K</span>';
-    searchButton.addEventListener('click', () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
-    });
-    topbarActions.prepend(searchButton);
-  }
-
   if (topbarActions && !document.querySelector('[data-alert-trigger]')) {
     const alertButton = document.createElement('button');
     alertButton.type = 'button';
@@ -480,137 +461,6 @@ function ensureGlobalUi() {
         }
       });
     }
-  }
-
-  if (!document.getElementById('command-palette')) {
-    const palette = document.createElement('div');
-    palette.id = 'command-palette';
-    palette.className = 'command-palette-overlay';
-    palette.setAttribute('aria-hidden', 'true');
-    palette.innerHTML = `
-      <div class="command-palette-panel" role="dialog" aria-modal="true" aria-label="Command palette">
-        <div class="command-palette-search">
-          <input id="command-palette-input" type="search" autocomplete="off" placeholder="Search pages and actions" aria-label="Search pages and actions">
-          <kbd>Esc</kbd>
-        </div>
-        <div id="command-palette-results" class="command-palette-results" role="listbox"></div>
-      </div>
-    `;
-    document.body.appendChild(palette);
-
-    const input = palette.querySelector('#command-palette-input');
-    const resultsEl = palette.querySelector('#command-palette-results');
-    let activeIndex = 0;
-
-    const commands = [
-      ...APP_NAV_ITEMS.filter((item) => canAccessPage(item.href.split('/').pop()))
-        .map((item) => ({ label: `Go to ${item.label}`, hint: 'Navigation', action: () => window.location.assign(item.href) })),
-      { label: 'Toggle Dark Mode', hint: 'Appearance', action: () => applyGlobalTheme(
-        document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
-      ) },
-      { label: 'Sign Out', hint: 'Session', action: logout },
-    ];
-
-    function closePalette() {
-      palette.classList.remove('is-open');
-      palette.setAttribute('aria-hidden', 'true');
-      input.value = '';
-    }
-
-    function openPalette() {
-      palette.classList.add('is-open');
-      palette.setAttribute('aria-hidden', 'false');
-      activeIndex = 0;
-      input.value = '';
-      renderPalette();
-      requestAnimationFrame(() => input.focus());
-      Promise.allSettled([
-        vehiclesApi.list(),
-        driversApi.list(),
-        routesApi.list(),
-        tripsApi.list(),
-        bookingsApi.list(),
-      ]).then(([vehicles, drivers, routes, trips, bookings]) => {
-        if (vehicles.status === 'fulfilled') {
-          (vehicles.value.vehicles || []).slice(0, 12).forEach((item) =>
-            commands.unshift({ label: item.registration_no || `Vehicle ${item.vehicle_id}`, hint: 'Vehicle', action: () => window.location.assign('./vehicles.html') })
-          );
-        }
-        if (drivers.status === 'fulfilled') {
-          (drivers.value.drivers || []).slice(0, 12).forEach((item) =>
-            commands.unshift({ label: item.name || `Driver ${item.driver_id}`, hint: 'Driver', action: () => window.location.assign('./drivers.html') })
-          );
-        }
-        if (routes.status === 'fulfilled') {
-          (routes.value.routes || []).slice(0, 12).forEach((item) =>
-            commands.unshift({ label: `${item.route_code} · ${item.origin} → ${item.destination}`, hint: 'Route', action: () => window.location.assign('./routes.html') })
-          );
-        }
-        if (trips.status === 'fulfilled') {
-          (trips.value.trips || []).slice(0, 12).forEach((item) =>
-            commands.unshift({ label: `Trip #${item.trip_id}`, hint: 'Trip', action: () => window.location.assign('./trips.html') })
-          );
-        }
-        if (bookings.status === 'fulfilled') {
-          (bookings.value.bookings || []).slice(0, 12).forEach((item) =>
-            commands.unshift({ label: `Booking #${item.booking_id} · ${item.passenger_name || ''}`, hint: 'Booking', action: () => window.location.assign('./bookings.html') })
-          );
-        }
-        if (palette.classList.contains('is-open')) renderPalette();
-      });
-    }
-
-    function renderPalette() {
-      const query = input.value.trim().toLowerCase();
-      const filtered = commands.filter((command) =>
-        `${command.label} ${command.hint}`.toLowerCase().includes(query)
-      );
-      activeIndex = Math.min(activeIndex, Math.max(0, filtered.length - 1));
-      resultsEl.innerHTML = filtered.length
-        ? filtered.map((command, index) => `
-          <button type="button" class="command-result ${index === activeIndex ? 'is-active' : ''}" role="option" data-command-index="${index}">
-            <span>${escapeHtml(command.label)}</span>
-            <small>${escapeHtml(command.hint)}</small>
-          </button>
-        `).join('')
-        : '<div class="state-box"><div class="state-desc">No matching commands</div></div>';
-      resultsEl.querySelectorAll('[data-command-index]').forEach((button) => {
-        button.addEventListener('click', () => {
-          const command = filtered[Number(button.dataset.commandIndex)];
-          closePalette();
-          command?.action();
-        });
-      });
-    }
-
-    input.addEventListener('input', () => { activeIndex = 0; renderPalette(); });
-    input.addEventListener('keydown', (event) => {
-      const visible = resultsEl.querySelectorAll('[data-command-index]');
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        activeIndex = Math.min(activeIndex + 1, visible.length - 1);
-        renderPalette();
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        activeIndex = Math.max(activeIndex - 1, 0);
-        renderPalette();
-      } else if (event.key === 'Enter') {
-        event.preventDefault();
-        visible[activeIndex]?.click();
-      } else if (event.key === 'Escape') {
-        closePalette();
-      }
-    });
-    palette.addEventListener('click', (event) => {
-      if (event.target === palette) closePalette();
-    });
-    document.addEventListener('keydown', (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        palette.classList.contains('is-open') ? closePalette() : openPalette();
-      }
-      if (event.key === 'Escape' && palette.classList.contains('is-open')) closePalette();
-    });
   }
 
   const genericDrawerId = 'stfoms-detail-drawer';
