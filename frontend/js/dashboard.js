@@ -718,7 +718,7 @@ async function bootstrap() {
     canWrite('trips') ||
     canWrite('bookings') ||
     canWrite('maintenance');
-  roleBadgeEl.textContent = hasAnyWriteAccess ? `${user.role} · Read/Write` : `${user.role} · Read-Only`;
+  roleBadgeEl.textContent = user.role;
   roleBadgeEl.className = `badge ${hasAnyWriteAccess ? 'badge-info' : ''}`;
 
   await loadDashboard();
