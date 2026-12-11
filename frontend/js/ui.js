@@ -145,7 +145,7 @@ export function applyRoleBadge(badgeEl, moduleName) {
   const user = getCurrentUser();
   if (!badgeEl || !user) return;
   const writable = moduleName ? canWrite(moduleName) : false;
-  badgeEl.textContent = writable ? `${user.role} · Read/Write` : `${user.role} · Read-Only`;
+  badgeEl.textContent = user.role;
   badgeEl.className = `badge ${writable ? 'badge-info' : ''}`;
   badgeEl.setAttribute('title', 'Active role');
 }
